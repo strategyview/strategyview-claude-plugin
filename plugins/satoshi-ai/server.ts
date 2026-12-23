@@ -229,7 +229,7 @@ const sendReply = async (current: Connection, messageId: string, text: string): 
 // --- MCP server --------------------------------------------------------------------------
 
 const mcp = new Server(
-  { name: 'satoshi-ai', version: '0.3.7' },
+  { name: 'satoshi-ai', version: '0.3.8' },
   {
     // listChanged, because the data tools appear only once the session is connected, and
     // disappear if the connection is revoked — Claude has to be told to ask again.
@@ -280,7 +280,7 @@ const closeUpstream = async (): Promise<void> => {
  */
 const openUpstream = async (current: Connection): Promise<void> => {
   await closeUpstream()
-  const client = new Client({ name: 'satoshi-ai', version: '0.3.7' })
+  const client = new Client({ name: 'satoshi-ai', version: '0.3.8' })
 
   try {
     await client.connect(
