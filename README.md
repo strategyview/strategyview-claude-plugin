@@ -72,8 +72,8 @@ no `claude mcp add`.
 
 **Reading needs no approval; changing the chart does.** A hook approves the tools that only read, and
 the reply to the panel. Changing the market, the indicators, the widgets or the drawings asks you in
-the terminal each time, and so does a tool this version does not know. Nothing the assistant changes is
-saved: only you save the workspace.
+the terminal each time, and so does a tool this version does not know. You can undo each
+change on the chart. It is saved with the next thing you change there.
 
 There is no pairing step. The token says whose Claude this is, and StrategyView only hands the
 plugin the questions that user asked. Disconnecting is done in StrategyView, under Settings, AI

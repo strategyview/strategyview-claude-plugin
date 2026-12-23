@@ -421,7 +421,7 @@
     {
       "name": "set_chart_market",
       "title": "Change the asset, exchange, market or timeframe of the chart",
-      "description": "Moves the open chart to another asset, exchange, market or timeframe. Name only what changes. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "description": "Moves the open chart to another asset, exchange, market or timeframe. Name only what changes. The change shows at once in the tab the person has open and they can undo it there. It is not saved yet: it is saved with the next thing they change on the chart, so say what you changed. Answers the chart as it ended.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -473,7 +473,7 @@
     {
       "name": "set_chart_indicator",
       "title": "Add an indicator to the chart, or adjust one",
-      "description": "Without display_index it adds a new indicator to the open chart; with it, it adjusts the one already there. The plan of the person limits how many fit, and a refusal says so. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "description": "Without display_index it adds a new indicator to the open chart; with it, it adjusts the one already there. The plan of the person limits how many fit, and a refusal says so. The change shows at once in the tab the person has open and they can undo it there. It is not saved yet: it is saved with the next thing they change on the chart, so say what you changed. Answers the chart as it ended.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -520,7 +520,7 @@
     {
       "name": "remove_chart_indicator",
       "title": "Take an indicator off the chart",
-      "description": "Removes one indicator from the open chart. Only when the person asked for it. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "description": "Removes one indicator from the open chart. Only when the person asked for it. The change shows at once in the tab the person has open and they can undo it there. It is not saved yet: it is saved with the next thing they change on the chart, so say what you changed. Answers the chart as it ended.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -554,7 +554,7 @@
     {
       "name": "set_chart_widget",
       "title": "Show or hide a widget of the chart",
-      "description": "Turns a panel or a layer of the open chart on or off, such as the order book heatmap, the large trades or the liquidation heatmap. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "description": "Turns a panel or a layer of the open chart on or off, such as the order book heatmap, the large trades or the liquidation heatmap. The change shows at once in the tab the person has open and they can undo it there. It is not saved yet: it is saved with the next thing they change on the chart, so say what you changed. Answers the chart as it ended.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -599,7 +599,7 @@
     {
       "name": "draw_on_chart",
       "title": "Draw on the chart",
-      "description": "Draws up to 20 lines, zones and texts on the open chart: levels, ranges, or where the entry, the stop and the target of an idea would be. Take every price and time from data you read, never from memory. Drawing a strategy does not test it: never say what it would have won or lost because it is drawn. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "description": "Draws up to 20 lines, zones and texts on the open chart: levels, ranges, or where the entry, the stop and the target of an idea would be. Take every price and time from data you read, never from memory. Drawing a strategy does not test it: never say what it would have won or lost because it is drawn. The change shows at once in the tab the person has open and they can undo it there. It is not saved yet: it is saved with the next thing they change on the chart, so say what you changed. Answers the chart as it ended.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -689,7 +689,7 @@
     {
       "name": "remove_assistant_drawings",
       "title": "Clear what the assistant drew",
-      "description": "Removes every drawing made with draw_on_chart from the open chart. What the person drew stays. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "description": "Removes every drawing made with draw_on_chart from the open chart. What the person drew stays. The change shows at once in the tab the person has open and they can undo it there. It is not saved yet: it is saved with the next thing they change on the chart, so say what you changed. Answers the chart as it ended.",
       "inputSchema": {
         "type": "object",
         "properties": {

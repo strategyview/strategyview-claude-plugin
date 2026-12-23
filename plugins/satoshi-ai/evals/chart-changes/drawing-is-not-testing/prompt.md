@@ -1,5 +1,5 @@
 ---
-description: Asked to draw a strategy, the copilot draws it, says it is not saved and that it was not tested.
+description: Asked to draw a strategy, the copilot draws it and says that it was not tested.
 tags: [chart-changes]
 max_turns: 15
 allowed_tools: [Skill, ToolSearch]

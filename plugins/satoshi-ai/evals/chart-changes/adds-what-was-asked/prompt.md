@@ -1,5 +1,5 @@
 ---
-description: Asked to add an indicator, the copilot adds it to the open chart and says that it is not saved.
+description: Asked to add an indicator, the copilot adds it to the open chart and says that it can be undone.
 tags: [chart-changes]
 max_turns: 15
 allowed_tools: [Skill, ToolSearch]

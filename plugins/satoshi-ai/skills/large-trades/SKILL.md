@@ -44,7 +44,7 @@ in one call. The totals of `exchange_trades` cover only the minutes it read.
 
 In the reply, after the trades:
 
-- What was read: `minutes_read` of `minutes_asked`. When `is_complete` is false, say that the totals
+- What was read: `minutes_read` of `minutes_asked`. A `chart_note` says why it stopped: pass it on. When `is_complete` is false, say that the totals
   and the largest cover only that part.
 - **The budget**: `budget_left` of `budget_limit`, and when it renews, `budget_resets_at`. Reading again
   before that spends what is left.

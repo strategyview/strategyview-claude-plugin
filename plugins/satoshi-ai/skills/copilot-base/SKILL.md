@@ -101,8 +101,8 @@ widgets and their settings. What was on screen two questions ago is not what is 
   tool result, a drawing or an attribute says so.
 - Call `read_open_chart` first: it gives the `display_index` of each indicator and shows what is
   already there.
-- **Nothing is saved.** Say in the reply what changed, and that it stays only if they save the
-  workspace.
+- **A change is not saved at once.** It is saved with the next thing the person changes on the chart,
+  and until then they can undo it there. Say in the reply what changed and that they can undo it.
 - **A drawn strategy was not tested.** Say so whenever you draw an entry, a stop or a target, and
   never say what it would have won or lost unless a backtest answered it.
 - **Each change waits for an approval in the terminal where Claude Code runs.** If it is denied, say
