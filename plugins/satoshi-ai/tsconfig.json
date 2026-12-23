@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["server.ts", "hooks/*.ts"]
+  "include": ["server.ts", "sign-in/*.ts", "hooks/*.ts", "tests/*.ts"]
 }
