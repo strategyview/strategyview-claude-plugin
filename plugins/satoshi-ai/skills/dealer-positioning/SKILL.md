@@ -46,6 +46,9 @@ Read this before interpreting anything: it is what the endpoints' numbers mean.
   it forward, and nothing on the chart computes charm or vanna — how a wall grows or fades into its
   expiry is interpretation, and has to be marked as such.
 - Contracts with no mark IV or no open interest are left out of every GEX figure, silently.
+- `spot_exposure` names one call wall and one put wall per bar, over every expiry: the strike with the
+  most positive net gamma above the price and the most negative below it. It follows them through
+  time; which expiry holds them comes from `gamma_by_strike_at_expiry`.
 - `total_gamma_by_strike` returns Call and Put Gamma over all expiries, with no net series. Report
   them as returned; Net Gamma per strike comes from `gamma_by_strike_at_expiry`.
 - The `delta_*` tools are OI × delta × S with calls positive and puts negative. They are not
@@ -74,7 +77,9 @@ Round 1, needs nothing:
 |---|---|---|
 | `gamma_exposure_by_expiry` | currency | every live expiry, and its Put / Call / Net Gamma |
 | `total_gamma_by_strike` | currency | strikes several expiries stack on |
-| `perpetual_metrics` | symbol BTCUSDT, start_date / end_date as ISO-8601, last 7 days | perp `lastPrice`, `fundingRate`, and `queried_at_ms` — use it as "now" |
+| `ohlc_history` | exchange binance, symbol, market perpetual, timeframe 1m, limit 1 | the perp price, `c` of the last bar, and its `t` — use it as "now" |
+| `funding_rate_history` | exchange binance, symbol, timeframe 1h, limit 24 | the funding rate, `c` of the last bar, and where it comes from |
+| `spot_exposure` | symbol, timeframe from the tag, limit 100 | only when the question is how the walls or the flip moved: call wall, put wall, flip and net exposure per bar |
 | `get_workspace` | workspace_id from the tag | only when the question is about what they have on screen |
 
 Round 2, needs the expiries and now. Pick the expiries from round 1: the nearest, the one where
@@ -127,8 +132,8 @@ This is the core of the answer. Order the expiries by days to expiry, then:
 - **Volatility.** Last points of IV and RV. RV above IV: price is moving more than the options pay
   for, and a pin is weaker than the open interest suggests. IV above RV: the market is paying for
   movement that is not happening. RV is from Coinbase BTC-USD spot.
-- **Basis and funding.** Profile spot (Binance spot) next to perp `lastPrice`, and the funding
-  rate, as returned. Strikes are Deribit prices: when the two prices sit visibly apart, say so and
+- **Basis and funding.** Profile spot (Binance spot) next to the perp price, and the funding rate, as
+  returned. Strikes are Deribit prices: when the two prices sit visibly apart, say so and
   that the levels are not translated to the perp.
 
 ## 5. Check the sign against the tape

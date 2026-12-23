@@ -9,11 +9,8 @@
         "properties": {
           "currency": {
             "type": "string",
-            "enum": [
-              "BTC",
-              "ETH"
-            ],
-            "description": "The underlying. Deribit lists options on BTC and ETH only."
+            "minLength": 1,
+            "description": "The underlying, e.g. BTC. A refusal lists the assets Deribit has options on."
           },
           "from_ms": {
             "type": "integer",
@@ -59,11 +56,8 @@
         "properties": {
           "currency": {
             "type": "string",
-            "enum": [
-              "BTC",
-              "ETH"
-            ],
-            "description": "The underlying. Deribit lists options on BTC and ETH only."
+            "minLength": 1,
+            "description": "The underlying, e.g. BTC. A refusal lists the assets Deribit has options on."
           },
           "from_ms": {
             "type": "integer",
@@ -105,10 +99,9 @@
       "title": "Listed contracts",
       "description": "Every option contract currently listed, with its expiry and strike. Read this before passing an expiration_timestamp anywhere else: an expiry that is not listed returns nothing, and a date guessed from a calendar usually is not listed.",
       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {},
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "properties": {}
       }
     },
     {
@@ -121,7 +114,7 @@
           "chart_key": {
             "type": "string",
             "minLength": 1,
-            "description": "The chart_key attribute of the question, e.g. \"binance-spot-btc\". The venue, market and asset the chart is drawn from."
+            "description": "The chart_key attribute of the question, e.g. \"binance-spot-btc\". The exchange, market and asset the chart is drawn from."
           },
           "timeframe": {
             "type": "string",
@@ -172,7 +165,7 @@
     {
       "name": "ohlc_history",
       "title": "Candles",
-      "description": "Open, high, low, close and volume for a symbol on one venue. What answers where price has been, and the reference for anything about a level being reached or held.",
+      "description": "Open, high, low, close and volume for a symbol on one exchange. What answers where price has been, and the reference for anything about a level being reached or held. `v` is the volume in the base asset and `V` the part of it takers bought, so what takers sold is `v` minus `V`: this answers how much was bought or sold between two times. The first and last rows say how far the stored candles reach.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -185,12 +178,12 @@
               "gate",
               "okx"
             ],
-            "description": "The venue the figures come from."
+            "description": "The exchange the figures come from."
           },
           "symbol": {
             "type": "string",
             "minLength": 1,
-            "description": "The asset, BTC or ETH. The venue's own symbol is worked out from the exchange and the market, so BTC, BTC-USD, BTCUSD and BTCUSDT all read the same."
+            "description": "The asset, e.g. BTC. The exchange's own symbol is worked out from the exchange and the market, so BTC, BTC-USD, BTCUSD and BTCUSDT all read the same. A refusal lists the assets that exchange has."
           },
           "market": {
             "type": "string",
@@ -219,53 +212,8 @@
           "limit": {
             "type": "integer",
             "exclusiveMinimum": 0,
-            "description": "How many rows at most. The dashboard caps it."
-          }
-        },
-        "required": [
-          "exchange",
-          "symbol",
-          "timeframe"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "ohlc_data_range",
-      "title": "How far back the candles go",
-      "description": "The first and last bar stored for a symbol and timeframe. Ask before a long window, so a range with no data is known rather than reported as an empty market.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "exchange": {
-            "type": "string",
-            "enum": [
-              "bybit",
-              "coinbase",
-              "gate",
-              "okx"
-            ],
-            "description": "The venue the figures come from."
-          },
-          "symbol": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The asset, BTC or ETH. The venue's own symbol is worked out from the exchange and the market, so BTC, BTC-USD, BTCUSD and BTCUSDT all read the same."
-          },
-          "market": {
-            "type": "string",
-            "enum": [
-              "spot",
-              "perpetual"
-            ],
-            "default": "spot",
-            "description": "Which book: the spot pair or the perpetual."
-          },
-          "timeframe": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The timeframe attribute of the question — the chart the person has open, e.g. \"1m\". Name another only when the question itself asks for a different resolution. Candle sizes: 1s, 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d, 3d, 1w, 1M."
+            "maximum": 1000,
+            "description": "Bars at most, 1000 being the largest. Omit both this and start for the last 500. Cover a longer period with a larger timeframe, never with more calls."
           }
         },
         "required": [
@@ -292,12 +240,12 @@
               "gate",
               "okx"
             ],
-            "description": "The venue the figures come from."
+            "description": "The exchange the figures come from."
           },
           "symbol": {
             "type": "string",
             "minLength": 1,
-            "description": "The asset, BTC or ETH. The venue's own symbol is worked out from the exchange and the market, so BTC, BTC-USD, BTCUSD and BTCUSDT all read the same."
+            "description": "The asset, e.g. BTC. The exchange's own symbol is worked out from the exchange and the market, so BTC, BTC-USD, BTCUSD and BTCUSDT all read the same. A refusal lists the assets that exchange has."
           },
           "timeframe": {
             "type": "string",
@@ -317,7 +265,8 @@
           "limit": {
             "type": "integer",
             "exclusiveMinimum": 0,
-            "description": "Rows at most; the dashboard caps it at 1000, which is about 16 minutes at 1s and 16 hours at 1m. A window wider than the budget comes back as its MOST RECENT rows and says nothing about the rest, so cover a long period by widening the bar size, never by raising this."
+            "maximum": 1000,
+            "description": "Bars at most, 1000 being the largest. Omit both this and start for the last 500. Cover a longer period with a larger timeframe, never with more calls."
           }
         },
         "required": [
@@ -364,10 +313,9 @@
       "title": "The rule language",
       "description": "Every statement, operator and function a strategy script may use. Read it once before writing a script, then write only what it lists and check the draft with validate_script.",
       "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {},
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "properties": {}
       }
     }
   ]

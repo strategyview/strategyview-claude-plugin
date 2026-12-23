@@ -27,6 +27,11 @@ particular to the chart.
   | Widget | Tool | From the workspace |
   |---|---|---|
   | options aggression (heatmap and tape) | `options_aggression_view` | `widgets` → `optionsAggression` → `maxDte` as `max_dte` |
+  | liquidation heatmap | `liquidation_heatmap` for the levels waiting now, `liquidation_heatmap_history` for when each appeared and whether price took it | nothing: `contract` is `swing` on a chart of 4h or more and `scalping` below that, as the chart picks it |
+  | Spot Exposures | `spot_exposure` | `indicators` → the one whose `scriptId` is `spot-exposure` → `inputs` → `nearestExpiries` as `nearest_expiries`, `hideWeekends` as `hide_weekends` |
+
+- **Any other indicator is `calculate_indicator`**, with the `workspace_id` of the question: it computes
+  the one mounted on their chart with their own settings. `list_indicators` gives the name it takes.
 
 ## Query budgets
 
@@ -38,26 +43,27 @@ far it will go.
   empty, never ahead of time.
 - **One call per question per tool.** If it would take several windows, the question is not
   narrow enough yet: narrow it first, or answer the part the data covers.
-- **The aggregated tool when there is one.** `market_trades_profile` before
-  `market_trades_history`; `agg_trade_bursts` before either when the question is about size.
+- **How much was bought or sold comes from the candles.** In `ohlc_history`, `v` is the volume and
+  `V` the part takers bought; what takers sold is `v` minus `V`.
+- **Single trades are not available.** No tool shows large prints, sweeps or who hit the book. Say so
+  and offer what takers bought and sold over that time; never infer a large order from a candle.
 
-Tape and flow — the ones that can hurt:
+Tape and maps — the ones that can hurt:
 
 | Tool | Per call |
 |---|---|
-| `agg_trade_bursts` | at most 6 h, default 1 h; load the `aggression-bursts` skill first |
-| `market_trades_history`, `market_trades_profile` | about 15 min; past 20 000 trades the answer is cut off without saying so |
 | `options_tape_aggression_by_strike`, `options_tape_aggression_by_contract` | only for a range the person names — the widget is `options_aggression_view`; span no longer than bucket × 5000; raise the bucket rather than splitting the call |
+| `liquidation_heatmap`, `liquidation_heatmap_history` | one call per question; they can take up to a minute |
+| `gamma_by_strike_range`, `spot_exposure` | the last day unless the question names a period; `spot_exposure` reaches 60 days back at most |
 
 Series capped by rows:
 
 | Tool | Per call |
 |---|---|
-| `ohlc_history`, `open_interest_history` | at most 1000 bars — count bars, not days; `ohlc_data_range` before a long window |
-| `liquidations_history` | at most 7 days; it returns the tail of the range, so a small limit over a wide window drops the oldest |
+| `ohlc_history`, `open_interest_history`, `funding_rate_history`, `liquidations_history`, `calculate_indicator` | at most 1000 bars — count bars, not days; a longer period needs a larger timeframe, not more calls |
 | `orderbook_heatmap` | short window, few rows: the table is rewritten live and is not compressed |
 | `iv_vs_realized_volatility` | the defaults; 365 days only when the question is about the year |
 
-Point in time, no budget: `options_aggression_view` (one call per question), the metrics tools,
-`orderbook_wall_detail`, `ohlc_data_range`, `option_contracts_catalog`, and the gamma, delta,
-greeks and skew families.
+Point in time, no budget: `options_aggression_view` (one call per question),
+`orderbook_wall_detail`, `option_contracts_catalog`, `list_indicators`, and the gamma, delta, greeks
+and skew families.
