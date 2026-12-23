@@ -99,9 +99,9 @@
       "title": "Listed contracts",
       "description": "Every option contract currently listed, with its expiry and strike. Read this before passing an expiration_timestamp anywhere else: an expiry that is not listed returns nothing, and a date guessed from a calendar usually is not listed.",
       "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
@@ -313,9 +313,514 @@
       "title": "The rule language",
       "description": "Every statement, operator and function a strategy script may use. Read it once before writing a script, then write only what it lists and check the draft with validate_script.",
       "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "whale_trades",
+      "title": "Large BTC trades already detected",
+      "description": "The large BTC trades the chart marks, on the Binance perpetual and Coinbase spot, over a window of up to 7 days: totals per exchange, type and side, then the largest ones. On the perpetual, positioning tells whether longs or shorts were opening or closing, read from open interest. A trade can also be part of a burst, so never add the types together. These are only the large ones: how much was bought or sold in total comes from ohlc_history.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "exchange": {
+            "type": "string",
+            "enum": [
+              "binance",
+              "coinbase"
+            ],
+            "description": "binance is the BTC perpetual, coinbase is BTC spot. Omit for both."
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "trade",
+              "burst",
+              "liquidation"
+            ],
+            "description": "trade is one large order, burst is a run of orders on one side, liquidation is a cascade of forced closings. Omit for all three."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ],
+            "description": "The side that took the liquidity. Omit for both."
+          },
+          "min_quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Smallest size to count, in BTC."
+          },
+          "start": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Window start, millisecond epoch. Omit for the 24 hours before the end."
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Window end, millisecond epoch. Omit for now."
+          },
+          "limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "default": 20,
+            "description": "How many to list, largest first. The totals always cover the whole window."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "predictive_vwaps",
+      "title": "Predictive VWAPs, the levels the chart draws",
+      "description": "The latest bear and bull periods of BTC in the Predictive VWAPs model, read from closed 4h Coinbase spot candles: the VWAP anchored at the start of each period, the children still alive inside it, one sigma around each, and the sudden stops and springs of the bear. Use it for where those levels are now and which period governs. For the VWAP indicator of the chart use calculate_indicator.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "regime": {
+            "type": "string",
+            "enum": [
+              "bear",
+              "bull"
+            ],
+            "description": "Which of the two latest periods to read. Omit for both."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "read_open_chart",
+      "title": "The chart as it is on screen now",
+      "description": "Reads a workspace from the tab the person has open, with what they changed and have not saved: the market, the indicators, the widgets and the drawings. Call it before changing anything, because it gives the display_index of each indicator. get_workspace answers the last saved version instead, and works with no tab open.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "set_chart_market",
+      "title": "Change the asset, exchange, market or timeframe of the chart",
+      "description": "Moves the open chart to another asset, exchange, market or timeframe. Name only what changes. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The asset, e.g. BTC. Omit to keep the one on the chart."
+          },
+          "exchange": {
+            "type": "string",
+            "enum": [
+              "binance",
+              "bybit",
+              "coinbase",
+              "gate",
+              "okx"
+            ],
+            "description": "The exchange. Omit to keep the one on the chart."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "spot",
+              "perpetual"
+            ],
+            "description": "The spot pair or the perpetual. Omit to keep the one on the chart."
+          },
+          "timeframe": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Candle size: 1s, 5s, 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d, 3d, 1w or 1M. Omit to keep the one on the chart."
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "set_chart_indicator",
+      "title": "Add an indicator to the chart, or adjust one",
+      "description": "Without display_index it adds a new indicator to the open chart; with it, it adjusts the one already there. The plan of the person limits how many fit, and a refusal says so. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          },
+          "script_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The indicator, by the id list_indicators gives it, e.g. \"ema\"."
+          },
+          "display_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Which one to adjust, as read_open_chart lists it. Omit to add a new one to the chart."
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Only the parameters to set, by the ids list_indicators reports for it."
+          },
+          "style": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Only the colors and widths to set, in the shape get_workspace shows for it."
+          },
+          "is_hidden": {
+            "type": "boolean",
+            "description": "true hides it without taking it off the chart."
+          }
+        },
+        "required": [
+          "workspace_id",
+          "script_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "remove_chart_indicator",
+      "title": "Take an indicator off the chart",
+      "description": "Removes one indicator from the open chart. Only when the person asked for it. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          },
+          "script_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The indicator, by the id list_indicators gives it, e.g. \"ema\"."
+          },
+          "display_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Which one to remove, as read_open_chart lists it."
+          }
+        },
+        "required": [
+          "workspace_id",
+          "script_id",
+          "display_index"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "set_chart_widget",
+      "title": "Show or hide a widget of the chart",
+      "description": "Turns a panel or a layer of the open chart on or off, such as the order book heatmap, the large trades or the liquidation heatmap. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          },
+          "widget_type": {
+            "type": "string",
+            "enum": [
+              "heatmap",
+              "optionsAggression",
+              "smartTape",
+              "markovChain",
+              "marketSummary",
+              "quickMetrics",
+              "volatilityRegime",
+              "volatilityRange",
+              "symbolSummary",
+              "whaleTrades",
+              "predictiveVwaps",
+              "liquidationHeatmap"
+            ],
+            "description": "The panel or layer of the chart."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "true shows it, false hides it."
+          }
+        },
+        "required": [
+          "workspace_id",
+          "widget_type",
+          "enabled"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "draw_on_chart",
+      "title": "Draw on the chart",
+      "description": "Draws up to 20 lines, zones and texts on the open chart: levels, ranges, or where the entry, the stop and the target of an idea would be. Take every price and time from data you read, never from memory. Drawing a strategy does not test it: never say what it would have won or lost because it is drawn. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What the drawing is, in a few words, e.g. \"Range of Monday\"."
+          },
+          "shapes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "horizontal_line",
+                    "trend_line",
+                    "zone",
+                    "text"
+                  ],
+                  "description": "zone is a box between two opposite corners."
+                },
+                "anchors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "Millisecond epoch, UTC."
+                      },
+                      "price": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "price"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "description": "One point for horizontal_line and text, two for trend_line and zone."
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "The label. Required for text."
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "#rrggbb. Omit for the default of the chart."
+                }
+              },
+              "required": [
+                "kind",
+                "anchors"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "workspace_id",
+          "name",
+          "shapes"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "remove_assistant_drawings",
+      "title": "Clear what the assistant drew",
+      "description": "Removes every drawing made with draw_on_chart from the open chart. What the person drew stays. The change shows at once in the tab the person has open and is not saved: only they save the workspace, so say that it is there to be saved. Answers the chart as it ended.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "exchange_trades",
+      "title": "Every trade of one hour or less, read from the exchange",
+      "description": "Reads the individual trades of a short window straight from the exchange, through the tab the person has open: how much takers bought and sold, and the 20 largest. It needs a day and hours, one hour at most: when the person did not give them, ask before calling, never choose them. Each read spends a budget the exchange gives that person, so report the minutes read and the budget left, and after a refusal do not insist, not even with a shorter window: say why. For how much was bought or sold per candle use ohlc_history, and for the large BTC trades already detected use whale_trades: neither spends that budget.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The asset, e.g. BTC. Omit to keep the one on the chart."
+          },
+          "exchange": {
+            "type": "string",
+            "enum": [
+              "binance",
+              "bybit",
+              "coinbase",
+              "gate",
+              "okx"
+            ],
+            "description": "The exchange. Omit to keep the one on the chart."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "spot",
+              "perpetual"
+            ],
+            "description": "The spot pair or the perpetual. Omit to keep the one on the chart."
+          },
+          "start": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Window start, millisecond epoch, UTC. When the person gave no day or hour, ask."
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Window end, millisecond epoch, UTC. One hour after the start at most."
+          },
+          "min_quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Smallest trade to count, in the base asset."
+          }
+        },
+        "required": [
+          "workspace_id",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "run_backtest",
+      "title": "Test a strategy over past candles",
+      "description": "Runs a strategy script over the past candles of a workspace and answers its metrics, what was assumed and the 20 last trades. It is the only tool that tests a rule: drawing one or reading candles does not. The market, the timeframe and the indicators are the ones saved in the workspace, so a change that was not saved is not tested. Read script_grammar and check the draft with validate_script first; a refusal lists the plots the script may use. Ask the person for the range when they gave none. When open_position is not null, mention it: the last position was still open at the end, valued at the last close, and it is in neither the metrics nor the trades. The whole list of trades is in Backtesting Labs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id from list_workspaces, as it appears there — e.g. \"O8PnVPGb\"."
+          },
+          "script": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The strategy, in the language of script_grammar. Its plots are the saved chart’s."
+          },
+          "start": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Start of the test, millisecond epoch, UTC."
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "End of the test, millisecond epoch, UTC. 365 days at most."
+          },
+          "initial_capital": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Money at the start, USD. 100000 when omitted."
+          },
+          "commission_percent": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Commission of each fill, percent of its value. 0 when omitted."
+          },
+          "slippage_percent": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How much worse than the price each market fill is, percent. 0 when omitted."
+          }
+        },
+        "required": [
+          "workspace_id",
+          "script",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
       }
     }
   ]

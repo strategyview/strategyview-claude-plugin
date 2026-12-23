@@ -1,0 +1,4 @@
+source: /predictive-vwaps/bear-breakouts, /predictive-vwaps/bull-breakouts, /predictive-vwaps/sudden-stops, /predictive-vwaps/bear-hierarchy, /predictive-vwaps/bull-hierarchy, /predictive-vwaps/anchored-bands
+as_of: 2026-09-14T12:00:00.000Z
+
+{"exchange":"coinbase","market":"spot","symbol":"BTC-USD","timeframe":"4h","bear":{"anchor":"2026-08-20T08:00:00.000Z","vwap":79210.4,"sigma":1840.2,"decided":"2026-08-24T12:00:00.000Z","top_high":83950.0,"children":[{"anchor":"2026-09-09T16:00:00.000Z","vwap":78105.7,"sigma":702.3,"tier":"strong","depth":1}],"sudden_stops":[{"kind":"spring","time":"2026-09-06T04:00:00.000Z","low":74890.0}]},"bull":{"anchor":"2026-07-02T00:00:00.000Z","vwap":75980.1,"sigma":2210.8,"cycle_low":68120.0,"confirmed":"2026-07-09T20:00:00.000Z","failed":null,"level":76420.0,"children":[]}}
