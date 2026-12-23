@@ -81,7 +81,6 @@ on its next poll and asks for a new code.
 | `agents/backtesting-labs.md` | The Backtesting Labs copilot: one per Labs window, about what already happened — patterns, rules, strategy scripts. |
 | `skills/copilot-base` | The rules every copilot answers by, preloaded into each: the channel, security, the screen as it is now, writing for the panel. |
 | `skills/connect` | `/satoshi-ai:connect` — connecting a session, installing Bun if needed. |
-| `skills/aggression-bursts` | Hidden taker aggression on Binance — large prints, sweeps, runs on one side — with `agg_trade_bursts`, without pulling the tape. |
 | `skills/backtest-strategy` | Writing a strategy script that validates, checking a rule, finding a pattern in the window, with `script_grammar`, `validate_script` and the history tools. |
 | `skills/aggression-heatmap` | The options aggression widget — heatmap per strike and tape per contract — read as the chart reads it, with `options_aggression_view`. |
 | `skills/dealer-positioning` | Dealer gamma positioning: where gamma sits by expiry and strike, the structure by days to expiry, the tape check, and the Coinbase book contrast. |

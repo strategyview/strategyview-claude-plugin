@@ -41,10 +41,11 @@ names another period, that period is theirs.
 
 ## Query budgets
 
-- `ohlc_history`, `open_interest_history`: at most 1000 bars per call — count bars, not days. When
-  the window holds more, say so and work on the part that fits, or ask for a larger timeframe.
-  `ohlc_data_range` first when you are unsure the window has data.
-- `market_trades_history`, `market_trades_profile`: about 15 min per call.
-- `agg_trade_bursts`: at most 6 h per call; load the `aggression-bursts` skill first.
-- `liquidations_history`: at most 7 days per call.
+- `ohlc_history`, `open_interest_history`, `funding_rate_history`, `liquidations_history`,
+  `calculate_indicator`: at most 1000 bars per call — count bars, not days. When the window holds
+  more, say so and work on the part that fits, or ask for a larger timeframe.
+- How much was bought or sold comes from the candles: in `ohlc_history`, `v` is the volume and `V` the
+  part takers bought. Single trades are not available — no tool shows large prints or sweeps, so say
+  so rather than inferring one from a candle.
+- `liquidation_heatmap_history`, `gamma_by_strike_range`, `spot_exposure`: one call per question.
 - `script_grammar`: once per conversation. `validate_script`: free — call it on every draft.
