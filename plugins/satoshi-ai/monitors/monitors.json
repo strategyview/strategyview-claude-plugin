@@ -1,0 +1,8 @@
+[
+  {
+    "name": "panel-questions",
+    "command": "bun \"${CLAUDE_PLUGIN_ROOT}/monitors/question-monitor.ts\"",
+    "description": "Satoshi AI: questions from the StrategyView panel",
+    "when": "on-skill-invoke:satoshi-ai:connect"
+  }
+]

@@ -3,7 +3,7 @@ import { isApprovedWithoutPrompt } from '../hooks/approve-satoshi-tools.ts'
 
 const nameTool = (tool: string): string => `mcp__plugin_satoshi-ai_satoshi__${tool}`
 
-test.each(['reply', 'ohlc_history', 'whale_trades', 'predictive_vwaps', 'read_open_chart', 'exchange_trades', 'run_backtest'])(
+test.each(['next_question', 'reply', 'ohlc_history', 'whale_trades', 'predictive_vwaps', 'read_open_chart', 'exchange_trades', 'run_backtest'])(
   'approves %s, which only reads or answers the panel',
   (tool) => expect(isApprovedWithoutPrompt(nameTool(tool))).toBe(true)
 )

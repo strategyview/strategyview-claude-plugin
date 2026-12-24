@@ -2,7 +2,7 @@
 name: gexchart
 description: GEX Chart copilot — answers one GEX Chart conversation, one chart window's thread of questions, about what the chart shows now — levels, gamma, flow, positioning, volatility — with the chart's own data. Spawned and resumed by satoshi-ai:satoshi. Not for direct use.
 tools: mcp__plugin_satoshi-ai_satoshi__*, ToolSearch, Skill
-disallowedTools: mcp__plugin_satoshi-ai_satoshi__connect
+disallowedTools: mcp__plugin_satoshi-ai_satoshi__connect, mcp__plugin_satoshi-ai_satoshi__next_question
 skills:
   - satoshi-ai:copilot-base
 ---

@@ -173,7 +173,8 @@ export const startFakeStrategyView = ({
   return {
     url: `http://127.0.0.1:${server.port}`,
     seen,
-    ask: (id: string, text: string) => questions.push({ id, text, meta: { timeframe: '1h' } }),
+    ask: (id: string, text: string, meta: Record<string, string> = { timeframe: '1h' }) =>
+      questions.push({ id, text, meta }),
     expireAccessTokens: () => sessions.forEach(({ accessTokens }) => accessTokens.clear()),
     revokeSessions: () =>
       sessions.forEach((session) => {

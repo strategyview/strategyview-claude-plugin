@@ -1,7 +1,7 @@
 {
   "name": "satoshi-ai",
   "description": "Satoshi AI for StrategyView — answers the GEX Chart and Backtesting Labs assistant panels from your own Claude Code session, one context per window. Connect with /satoshi-ai:connect.",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "keywords": [
     "satoshi-ai",
     "strategyview",
@@ -9,7 +9,6 @@
     "backtesting",
     "options",
     "trading",
-    "channel",
     "mcp"
   ]
 }
