@@ -1,15 +1,20 @@
 const LOOPBACK_HOST = '127.0.0.1'
 const CALLBACK_PATH = '/callback'
 
-const PAGE_HEADERS = {
-  'content-type': 'text/plain; charset=utf-8',
+const ANSWER_HEADERS = {
   'cache-control': 'no-store',
   'referrer-policy': 'no-referrer',
   connection: 'close',
 }
 
 const page = (message: string, status: number): Response =>
-  new Response(message, { status, headers: PAGE_HEADERS })
+  new Response(message, {
+    status,
+    headers: { ...ANSWER_HEADERS, 'content-type': 'text/plain; charset=utf-8' },
+  })
+
+const redirect = (address: string): Response =>
+  new Response(null, { status: 302, headers: { ...ANSWER_HEADERS, location: address } })
 
 export type CallbackListener = {
   readonly redirectUrl: string
@@ -18,6 +23,7 @@ export type CallbackListener = {
 
 export const listenForCallback = (
   readCode: (params: URLSearchParams) => string,
+  approvedAddress: string,
   signal: AbortSignal
 ): CallbackListener => {
   const { promise: code, resolve, reject } = Promise.withResolvers<string>()
@@ -39,7 +45,7 @@ export const listenForCallback = (
 
       try {
         resolve(readCode(searchParams))
-        return page('Received. Close this page and go back to Claude Code.', 200)
+        return redirect(approvedAddress)
       } catch (error) {
         reject(error)
         return page('This sign-in was not accepted. Go back to Claude Code.', 400)
