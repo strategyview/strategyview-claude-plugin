@@ -57,7 +57,7 @@ Read this before interpreting anything: it is what the endpoints' numbers mean.
 
 ## 1. Frame the question
 
-Settle these from the question and the `<channel>` tag, and say in the reply which you used:
+Settle these from the question and the values that came with it, and say in the reply which you used:
 
 - **Underlying** — BTC unless the tag or the workspace says ETH.
 - **Horizon** — the date the person names; by default, through the expiry where gamma is most

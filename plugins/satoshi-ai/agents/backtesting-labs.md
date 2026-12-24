@@ -2,7 +2,7 @@
 name: backtesting-labs
 description: Backtesting Labs copilot — answers one Backtesting Labs conversation, one window's thread, about what already happened — finding patterns in the window's history, checking whether a rule would have held, and writing strategy scripts that validate. Spawned and resumed by satoshi-ai:satoshi. Not for direct use.
 tools: mcp__plugin_satoshi-ai_satoshi__*, ToolSearch, Skill
-disallowedTools: mcp__plugin_satoshi-ai_satoshi__connect
+disallowedTools: mcp__plugin_satoshi-ai_satoshi__connect, mcp__plugin_satoshi-ai_satoshi__next_question
 skills:
   - satoshi-ai:copilot-base
   - satoshi-ai:backtest-strategy

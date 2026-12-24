@@ -52,7 +52,7 @@ const READING_TOOLS = [
 ]
 
 const APPROVED_TOOLS = new Set(
-  ['reply', ...READING_TOOLS].map((tool) => `${TOOLS_PREFIX}${tool}`)
+  ['next_question', 'reply', ...READING_TOOLS].map((tool) => `${TOOLS_PREFIX}${tool}`)
 )
 
 const readToolName = (input: unknown): string | undefined => {

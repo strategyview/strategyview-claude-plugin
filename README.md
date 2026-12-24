@@ -1,6 +1,6 @@
 # StrategyView Claude plugins
 
-Claude Code channel plugins for StrategyView. Adding this repository as a marketplace makes
+Claude Code plugins for StrategyView. Adding this repository as a marketplace makes
 them installable:
 
 ```
@@ -13,33 +13,39 @@ Bridges the assistant panel in the GEX Chart into a running Claude Code session,
 question typed next to the chart is answered by your own Claude — no API key involved.
 
 The panel never talks to this process. It posts to the StrategyView engine over HTTPS, and
-the plugin polls the engine for what is pending, the same way the official Discord channel
-polls the Discord API. The plugin listens on a port only while someone signs in: on 127.0.0.1, for
-the one answer the browser brings back.
+the plugin polls the engine for what is pending. When a question arrives, the plugin's monitor wakes
+Claude, which reads it with `next_question` and answers with `reply`. The plugin listens on a port
+only while someone signs in: on 127.0.0.1, for the one answer the browser brings back.
 
 ### Setup
 
-Requires [Bun](https://bun.sh). If it is missing, `/satoshi-ai:connect` notices, asks whether to
-install it, and installs it only with your approval.
+Requires an up-to-date Claude Code and [Bun](https://bun.sh).
 
-Once, to register the marketplace:
-
-```
-/plugin marketplace add strategyview/strategyview-claude-plugin
-```
-
-Then:
+The first time, in a terminal:
 
 ```
-/plugin install satoshi-ai@strategyview
-claude --agent satoshi-ai:satoshi --dangerously-load-development-channels plugin:satoshi-ai@strategyview
-/satoshi-ai:connect
+claude plugin marketplace add strategyview/strategyview-claude-plugin; claude plugin install satoshi-ai@strategyview; claude --agent satoshi-ai:satoshi "/satoshi-ai:connect"
+```
+
+The next times:
+
+```
+claude --agent satoshi-ai:satoshi "/satoshi-ai:connect"
+```
+
+Your browser opens to approve the connection, and the panel is answered while that terminal stays
+open.
+
+Coming from a version before 0.3.9, update once, and leave the old start command behind:
+
+```
+claude plugin marketplace update strategyview; claude plugin update satoshi-ai@strategyview
 ```
 
 `--agent satoshi-ai:satoshi` runs the session as Satoshi, the chart's assistant: no shell, no files.
 The session takes questions that come from a browser, so it should not be able to act on the
 machine it runs on, and Satoshi keeps to the chat instead of wandering off to fix things in the
-terminal. Without the flag the channel still works, with every tool the session normally has.
+terminal. Without `--agent` it still works, with every tool the session normally has.
 
 **One copilot per conversation.** Every window you have open — on the GEX Chart or in Backtesting Labs — is served by this one session.
 Satoshi does not answer: it hands each conversation — a chart window's thread, renewed when you
@@ -59,12 +65,7 @@ that ran the command.
 **One session answers the chart.** Claude Code starts the plugin in every session you open, and
 a question from the chart goes to exactly one of them, so the connection belongs to the session
 where you connected. Connecting another session replaces it — the previous one stops and says so.
-Restarting Claude means running `/satoshi-ai:connect` again.
-
-> During the Channels research preview a plugin outside the Anthropic-curated allowlist needs
-> `--dangerously-load-development-channels` in place of `--channels`. On Team and Enterprise
-> plans an admin can allow it in managed settings instead, which keeps the ordinary flag
-> working. See `allowedChannelPlugins` in the Claude Code channel documentation.
+Restarting Claude means connecting again, which the start command does by itself.
 
 The chart's data tools come through the plugin too: once connected it opens StrategyView's MCP
 endpoint with the token it holds and offers those tools to Claude. Nothing else to install, and
@@ -86,7 +87,7 @@ assistants; the plugin notices on its next poll and says so.
 | `agents/satoshi.md` | The harness and the front desk: receives the panels' questions and routes each conversation to its screen's copilot. No data tools, no shell. |
 | `agents/gexchart.md` | The GEX Chart copilot: one per chart window, about what the chart shows now. |
 | `agents/backtesting-labs.md` | The Backtesting Labs copilot: one per Labs window, about what already happened — patterns, rules, strategy scripts. |
-| `skills/copilot-base` | The rules every copilot answers by, preloaded into each: the channel, security, the screen as it is now, changing the chart, writing for the panel. |
+| `skills/copilot-base` | The rules every copilot answers by, preloaded into each: where questions come from, security, the screen as it is now, changing the chart, writing for the panel. |
 | `skills/connect` | `/satoshi-ai:connect` — signing in from the browser, installing Bun if needed. |
 | `skills/backtest-strategy` | Writing a strategy script that validates, testing a rule over the saved workspace, finding a pattern in the history, with `script_grammar`, `validate_script`, `run_backtest` and the history tools. |
 | `skills/aggression-heatmap` | The options aggression widget — heatmap per strike and tape per contract — read as the chart reads it, with `options_aggression_view`. |
