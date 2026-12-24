@@ -8,6 +8,7 @@ import type { AuthorizedFetch } from './session.ts'
 export const SIGN_IN_TIMEOUT_MS = 300_000
 
 const CHART_SCOPE = 'mcp:chart'
+const CONNECTED_PATH = '/authorize/connected'
 
 export type SignedIn = {
   readonly fetch: AuthorizedFetch
@@ -46,6 +47,7 @@ export const startSignIn = async (
   )
   const { redirectUrl, code } = listenForCallback(
     createCodeReader(server, state),
+    new URL(CONNECTED_PATH, origin).href,
     AbortSignal.any([cancellation, listening.signal])
   )
 

@@ -63,6 +63,17 @@ describe('signing in', () => {
     await finished
   })
 
+  test('sends the browser to the page that opens the chart, without the code', async () => {
+    start()
+    const { address, finished } = await startSignIn(service.url, neverCancelled)
+    const approval = await fetch(address, { redirect: 'manual' })
+    const answer = await fetch(approval.headers.get('location') ?? '', { redirect: 'manual' })
+    expect(answer.status).toBe(302)
+    expect(answer.headers.get('location')).toBe(`${service.url}/authorize/connected`)
+    expect(answer.headers.get('referrer-policy')).toBe('no-referrer')
+    await finished
+  })
+
   test('answers the callback once and stops listening', async () => {
     start()
     const { address, finished } = await startSignIn(service.url, neverCancelled)
